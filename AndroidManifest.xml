@@ -100,6 +100,24 @@
         android:supportsRtl="true">
         <uses-library android:name="com.android.oem.tokens" android:required="false"/>
 
+        <activity
+            android:name=".common.CarSettingActivities$RaspberryPiSettingsActivity"
+            android:label="@string/raspberry_pi_settings_title"
+            android:icon="@drawable/ic_settings_development"
+            android:enabled="@bool/config_enable_raspberry_pi_settings"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.settings.action.EXTRA_SETTINGS"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.development"/>
+            <meta-data android:name="com.android.settings.keyhint"
+                android:value="raspberry_pi_settings_entry"/>
+            <meta-data android:name="com.android.settings.title"
+                android:resource="@string/raspberry_pi_settings_title"/>
+        </activity>
+
         <property
             android:name="android.window.PROPERTY_ACTIVITY_EMBEDDING_SPLITS_ENABLED"
             android:value="true" />

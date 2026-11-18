@@ -22,12 +22,14 @@ import static android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
 import android.car.drivingstate.CarUxRestrictions;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 
 import androidx.preference.SwitchPreference;
 
 import com.android.car.settings.R;
 import com.android.car.settings.common.FragmentController;
+import com.android.car.settings.common.Logger;
 import com.android.car.settings.common.PreferenceController;
 
 /**
@@ -35,6 +37,8 @@ import com.android.car.settings.common.PreferenceController;
  */
 public class DocumentsUiLauncherPreferenceController
         extends PreferenceController<SwitchPreference> {
+
+    private static final Logger LOG = new Logger(DocumentsUiLauncherPreferenceController.class);
 
     private static final String DOCUMENTS_UI_PACKAGE =
             "com.android.documentsui";
@@ -59,6 +63,18 @@ public class DocumentsUiLauncherPreferenceController
     }
 
     @Override
+    protected int getDefaultAvailabilityStatus() {
+        try {
+            getContext().getPackageManager().getActivityInfo(
+                    mLauncherComponent, PackageManager.MATCH_DISABLED_COMPONENTS);
+            return AVAILABLE;
+        } catch (PackageManager.NameNotFoundException e) {
+            LOG.i("Optional Files launcher is not installed: " + mLauncherComponent);
+            return UNSUPPORTED_ON_DEVICE;
+        }
+    }
+
+    @Override
     protected void updateState(SwitchPreference preference) {
         preference.setChecked(isLauncherEnabled());
     }
@@ -80,17 +96,19 @@ public class DocumentsUiLauncherPreferenceController
     }
 
     private boolean isLauncherEnabled() {
+        ActivityInfo activityInfo;
+        try {
+            activityInfo = getContext().getPackageManager().getActivityInfo(
+                    mLauncherComponent, PackageManager.MATCH_DISABLED_COMPONENTS);
+        } catch (PackageManager.NameNotFoundException e) {
+            LOG.w("Files launcher is no longer available", e);
+            return false;
+        }
         int state = getContext().getPackageManager()
                 .getComponentEnabledSetting(mLauncherComponent);
 
         if (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) {
-            try {
-                return getContext().getPackageManager()
-                        .getActivityInfo(mLauncherComponent, 0)
-                        .enabled;
-            } catch (PackageManager.NameNotFoundException e) {
-                return false;
-            }
+            return activityInfo.enabled;
         }
 
         return state == COMPONENT_ENABLED_STATE_ENABLED;

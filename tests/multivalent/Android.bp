@@ -49,6 +49,7 @@ android_robolectric_test {
         "src/**/DataUsageSummaryPreferenceControllerTest.java",
         "src/**/DataWarningPreferenceControllerTest.java",
         "src/**/DatePickerPreferenceControllerTest.java",
+        "src/**/DocumentsUiLauncherPreferenceControllerTest.java",
         "src/**/KeyboardManagementPreferenceControllerTest.java",
         // "src/**/LanguageBasePreferenceControllerTest.java",
         "src/**/LegalPreferenceControllerTest.java",

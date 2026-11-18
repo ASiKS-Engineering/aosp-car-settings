@@ -18,6 +18,7 @@ package com.android.car.settings.common;
 
 import android.annotation.Nullable;
 import android.content.Intent;
+import android.os.Build;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.UserHandle;
@@ -45,6 +46,8 @@ import com.android.car.settings.applications.specialaccess.UsageAccessFragment;
 import com.android.car.settings.applications.specialaccess.WifiControlFragment;
 import com.android.car.settings.bluetooth.BluetoothSettingsFragment;
 import com.android.car.settings.datetime.DatetimeSettingsFragment;
+import com.android.car.settings.development.DevelopmentSettingsUtil;
+import com.android.car.settings.development.RaspberryPiSettingsFragment;
 import com.android.car.settings.display.DisplaySettingsFragment;
 import com.android.car.settings.inputmethod.KeyboardFragment;
 import com.android.car.settings.language.LanguagePickerFragment;
@@ -322,6 +325,21 @@ public class CarSettingActivities {
         @Override
         protected Fragment getInitialFragment() {
             return new SystemSettingsFragment();
+        }
+    }
+
+    /** Device settings exposed as a tile in the automotive Developer options dashboard. */
+    public static class RaspberryPiSettingsActivity extends BaseCarSettingsActivity {
+        @Nullable
+        @Override
+        protected Fragment getInitialFragment() {
+            if (!"rpi5".equals(Build.DEVICE)
+                    || !DevelopmentSettingsUtil.isDevelopmentSettingsEnabled(this)) {
+                LOG.w("Raspberry Pi settings require an RPi5 and enabled developer options");
+                finish();
+                return null;
+            }
+            return new RaspberryPiSettingsFragment();
         }
     }
 
