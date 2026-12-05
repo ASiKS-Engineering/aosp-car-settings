@@ -43,6 +43,7 @@ public final class DeviceAdminAddHeaderPreferenceControllerTest extends
 
     @Before
     public void setController() {
+        mockHasDeviceAdminFeature();
         mController = new DeviceAdminAddHeaderPreferenceController(mSpiedContext,
                 mPreferenceKey, mFragmentController, mUxRestrictions);
         mController.setDeviceAdmin(mDefaultDeviceAdminInfo);
@@ -178,7 +179,7 @@ public final class DeviceAdminAddHeaderPreferenceControllerTest extends
         verifyPreferenceSetChecked(mPreference, true);
         verifyPreferenceEnabled(mPreference);
         verifyPreferenceTitleSet(mPreference, mFancyDeviceAdminInfo.loadLabel(mRealPm));
-        verifyPreferenceSummarySet(mPreference, mFancyDeviceAdminInfo.loadDescription(mRealPm));
+        verifyPreferenceSummarySet(mPreference, mFancyDeviceAdminInfo.loadDescriptionSafe(mRealPm));
         verifyPreferenceIconSet(mPreference);
     }
 

@@ -130,7 +130,7 @@ public class CredentialStorageActivity extends FragmentActivity {
      */
     private boolean checkCallerIsSelf() {
         try {
-            return Process.myUid() == android.app.ActivityManager.getService()
+            return Process.myUid() == ActivityManager.getService()
                     .getLaunchedFromUid(getActivityToken());
         } catch (RemoteException re) {
             // Error talking to ActivityManager, just give up
@@ -142,16 +142,17 @@ public class CredentialStorageActivity extends FragmentActivity {
      * Check that the caller is either CertInstaller or Settings running in a profile of this user.
      */
     private boolean checkCallerIsCertInstallerOrSelfInProfile() {
-        if (TextUtils.equals(CERT_INSTALLER_PKG, getCallingPackage())) {
+        String launchedFromPackage = getLaunchedFromPackage();
+        if (TextUtils.equals(CERT_INSTALLER_PKG, launchedFromPackage)) {
             // CertInstaller is allowed to install credentials if it has the same signature as
             // Settings package.
-            return getPackageManager().checkSignatures(getCallingPackage(), getPackageName())
+            return getPackageManager().checkSignatures(launchedFromPackage, getPackageName())
                     == PackageManager.SIGNATURE_MATCH;
         }
 
         int launchedFromUserId;
         try {
-            int launchedFromUid = android.app.ActivityManager.getService().getLaunchedFromUid(
+            int launchedFromUid = ActivityManager.getService().getLaunchedFromUid(
                     getActivityToken());
             if (launchedFromUid == -1) {
                 LOG.e(ACTION_INSTALL + " must be started with startActivityForResult");
