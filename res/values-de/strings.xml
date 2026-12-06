@@ -1008,4 +1008,7 @@
     <string name="raspberry_pi_settings_title">Raspberry Pi</string>
     <string name="raspberry_pi_device_status">Gerätestatus</string>
     <string name="raspberry_pi_uptime">Betriebszeit beim Öffnen</string>
+    <string name="power_reboot_to_recovery_title">Neustart in Recovery</string>
+    <string name="power_reboot_to_recovery_summary">Einmalig von der SD-Karte (TWRP) starten, danach von NVMe</string>
+    <string name="power_reboot_to_recovery_dialog_text">Jetzt neu starten und einmalig von der SD-Karte (TWRP) booten? Ist die SD-Karte nicht bootfähig, startet das Gerät von NVMe.</string>
 </resources>
