@@ -38,4 +38,18 @@
             android:title="@string/raspberry_pi_uptime"
             settings:controller="com.android.car.settings.development.RaspberryPiUptimePreferenceController"/>
     </PreferenceCategory>
+    <PreferenceCategory android:title="@string/raspberry_pi_boot_category">
+        <Preference
+            android:key="@string/pk_raspberry_pi_boot_device"
+            android:title="@string/raspberry_pi_boot_device"
+            settings:controller="com.android.car.settings.development.RaspberryPiBootDevicePreferenceController"/>
+        <Preference
+            android:key="@string/pk_raspberry_pi_boot_order"
+            android:title="@string/raspberry_pi_boot_order"
+            settings:controller="com.android.car.settings.development.RaspberryPiBootOrderPreferenceController"/>
+        <Preference
+            android:key="@string/pk_raspberry_pi_bootloader"
+            android:title="@string/raspberry_pi_bootloader"
+            settings:controller="com.android.car.settings.development.RaspberryPiBootloaderPreferenceController"/>
+    </PreferenceCategory>
 </PreferenceScreen>

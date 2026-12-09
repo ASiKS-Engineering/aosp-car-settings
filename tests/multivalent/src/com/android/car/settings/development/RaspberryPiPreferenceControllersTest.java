@@ -18,6 +18,7 @@ package com.android.car.settings.development;
 
 import static com.android.car.settings.common.PreferenceController.AVAILABLE;
 import static com.android.car.settings.common.PreferenceController.AVAILABLE_FOR_VIEWING;
+import static com.android.car.settings.common.PreferenceController.CONDITIONALLY_UNAVAILABLE;
 import static com.android.car.settings.common.PreferenceController.UNSUPPORTED_ON_DEVICE;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -40,6 +41,8 @@ import com.android.car.settings.testutils.TestLifecycleOwner;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import java.util.Arrays;
 
 @RunWith(AndroidJUnit4.class)
 public class RaspberryPiPreferenceControllersTest {
@@ -78,5 +81,78 @@ public class RaspberryPiPreferenceControllersTest {
 
         assertThat(controller.getAvailabilityStatus()).isEqualTo(AVAILABLE_FOR_VIEWING);
         assertThat(preference.getSummary().toString()).isEqualTo("1:01:01");
+    }
+
+    @Test
+    public void bootOrder_parsesNibblesRightToLeft() {
+        assertThat(RaspberryPiBootOrderPreferenceController.parseBootOrder("0xf416"))
+                .containsExactly(0x6, 0x1, 0x4).inOrder();
+        assertThat(RaspberryPiBootOrderPreferenceController.parseBootOrder("0xf461"))
+                .containsExactly(0x1, 0x6, 0x4).inOrder();
+        assertThat(RaspberryPiBootOrderPreferenceController.parseBootOrder("unset")).isNull();
+        assertThat(RaspberryPiBootOrderPreferenceController.parseBootOrder("")).isNull();
+    }
+
+    @Test
+    public void bootOrder_nvmeFirst_showsDecodedOrder() {
+        Preference preference = bootPreference(new RaspberryPiBootOrderPreferenceController(
+                mContext, "order", mFragmentController, mRestrictions), "0xf416");
+        assertThat(preference.getSummary().toString()).isEqualTo(mContext.getString(
+                com.android.car.settings.R.string.raspberry_pi_boot_order_summary,
+                String.join(" → ", Arrays.asList(
+                        mContext.getString(com.android.car.settings.R.string
+                                .raspberry_pi_boot_medium_nvme),
+                        mContext.getString(com.android.car.settings.R.string
+                                .raspberry_pi_boot_medium_sd),
+                        mContext.getString(com.android.car.settings.R.string
+                                .raspberry_pi_boot_medium_usb))),
+                "0xf416"));
+    }
+
+    @Test
+    public void bootOrder_sdFirst_warns() {
+        Preference preference = bootPreference(new RaspberryPiBootOrderPreferenceController(
+                mContext, "order", mFragmentController, mRestrictions), "0xf461");
+        assertThat(preference.getSummary().toString()).startsWith(mContext.getString(
+                com.android.car.settings.R.string.raspberry_pi_boot_medium_sd));
+        assertThat(preference.getSummary().toString()).isEqualTo(mContext.getString(
+                com.android.car.settings.R.string.raspberry_pi_boot_order_summary_not_nvme,
+                String.join(" → ", Arrays.asList(
+                        mContext.getString(com.android.car.settings.R.string
+                                .raspberry_pi_boot_medium_sd),
+                        mContext.getString(com.android.car.settings.R.string
+                                .raspberry_pi_boot_medium_nvme),
+                        mContext.getString(com.android.car.settings.R.string
+                                .raspberry_pi_boot_medium_usb))),
+                "0xf461"));
+    }
+
+    @Test
+    public void bootDevice_mapsKnownMedia() {
+        Preference preference = bootPreference(new RaspberryPiBootDevicePreferenceController(
+                mContext, "device", mFragmentController, mRestrictions), "nvme");
+        assertThat(preference.getSummary().toString()).isEqualTo(mContext.getString(
+                com.android.car.settings.R.string.raspberry_pi_boot_medium_nvme));
+    }
+
+    @Test
+    public void bootProperty_missing_isHidden() {
+        RaspberryPiBootloaderPreferenceController controller = spy(
+                new RaspberryPiBootloaderPreferenceController(mContext, "bootloader",
+                        mFragmentController, mRestrictions));
+        doReturn("").when(controller).getPropertyValue();
+        assertThat(controller.getAvailabilityStatus()).isEqualTo(CONDITIONALLY_UNAVAILABLE);
+        doReturn("2026/09/25 15:59:09 (1accd665, release)").when(controller).getPropertyValue();
+        assertThat(controller.getAvailabilityStatus()).isEqualTo(AVAILABLE_FOR_VIEWING);
+    }
+
+    private Preference bootPreference(RaspberryPiBootPropertyPreferenceController controller,
+            String value) {
+        RaspberryPiBootPropertyPreferenceController spied = spy(controller);
+        doReturn(value).when(spied).getPropertyValue();
+        Preference preference = new Preference(mContext);
+        PreferenceControllerTestUtil.assignPreference(spied, preference);
+        spied.onCreate(new TestLifecycleOwner());
+        return preference;
     }
 }
