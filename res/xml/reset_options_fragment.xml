@@ -26,6 +26,11 @@
         settings:controller="com.android.car.settings.system.RestartSystemPreferenceController">
     </Preference>
     <Preference
+        android:key="@string/pk_reset_reboot_to_recovery"
+        android:title="@string/power_reboot_to_recovery_title"
+        android:summary="@string/power_reboot_to_recovery_summary"
+        settings:controller="com.android.car.settings.system.RebootToRecoveryPreferenceController"/>
+    <Preference
         android:fragment="com.android.car.settings.system.ResetNetworkFragment"
         android:key="@string/pk_reset_network"
         android:title="@string/reset_network_title"

@@ -2492,6 +2492,21 @@
     <string name="pk_raspberry_pi_android_version" translatable="false">raspberry_pi_android_version</string>
     <string name="pk_raspberry_pi_kernel_version" translatable="false">raspberry_pi_kernel_version</string>
     <string name="pk_raspberry_pi_uptime" translatable="false">raspberry_pi_uptime</string>
+    <string name="raspberry_pi_boot_category">Boot</string>
+    <string name="raspberry_pi_boot_device">Booted from</string>
+    <string name="raspberry_pi_boot_order">Boot order (bootloader EEPROM)</string>
+    <string name="raspberry_pi_bootloader">Bootloader</string>
+    <string name="raspberry_pi_boot_medium_nvme">NVMe</string>
+    <string name="raspberry_pi_boot_medium_sd">SD card</string>
+    <string name="raspberry_pi_boot_medium_usb">USB</string>
+    <string name="raspberry_pi_boot_medium_network">Network</string>
+    <!-- Decoded boot order and the raw value, e.g. "NVMe → SD card → USB (0xf416)". [CHAR LIMIT=NONE] -->
+    <string name="raspberry_pi_boot_order_summary"><xliff:g id="order" example="NVMe → SD card → USB">%1$s</xliff:g> (<xliff:g id="value" example="0xf416">%2$s</xliff:g>)</string>
+    <!-- Same, when a cold start does not try NVMe first. [CHAR LIMIT=NONE] -->
+    <string name="raspberry_pi_boot_order_summary_not_nvme"><xliff:g id="order" example="SD card → NVMe → USB">%1$s</xliff:g> (<xliff:g id="value" example="0xf461">%2$s</xliff:g>). A cold start does not boot Android from NVMe first.</string>
+    <string name="pk_raspberry_pi_boot_device" translatable="false">raspberry_pi_boot_device</string>
+    <string name="pk_raspberry_pi_boot_order" translatable="false">raspberry_pi_boot_order</string>
+    <string name="pk_raspberry_pi_bootloader" translatable="false">raspberry_pi_bootloader</string>
 
     <!-- Computer Control automation settings screen, action button to remove all [CHAR LIMIT=30] -->
     <string name="computer_control_remove_all_title">Remove all</string>

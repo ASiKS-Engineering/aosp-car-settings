@@ -1067,4 +1067,17 @@
     <string name="pk_computer_control_consent_details_footer" msgid="2069338530858541228">"computer_control_consent_details_footer"</string>
     <string name="psk_computer_control_consent_details" msgid="8684663914411302016">"psk_computer_control_consent_details"</string>
     <string name="pk_computer_control_special_access_agent_list" msgid="483870995396430934">"computer_control_special_access_agent_list"</string>
+    <string name="power_reboot_to_recovery_title">Neustart in Recovery</string>
+    <string name="power_reboot_to_recovery_summary">Einmalig von der SD-Karte (TWRP) starten, danach von NVMe</string>
+    <string name="power_reboot_to_recovery_dialog_text">Jetzt neu starten und einmalig von der SD-Karte (TWRP) booten? Ist die SD-Karte nicht bootfähig, startet das Gerät von NVMe.</string>
+    <string name="raspberry_pi_boot_category">Start</string>
+    <string name="raspberry_pi_boot_device">Gestartet von</string>
+    <string name="raspberry_pi_boot_order">Bootreihenfolge (Bootloader-EEPROM)</string>
+    <string name="raspberry_pi_bootloader">Bootloader</string>
+    <string name="raspberry_pi_boot_medium_nvme">NVMe</string>
+    <string name="raspberry_pi_boot_medium_sd">SD-Karte</string>
+    <string name="raspberry_pi_boot_medium_usb">USB</string>
+    <string name="raspberry_pi_boot_medium_network">Netzwerk</string>
+    <string name="raspberry_pi_boot_order_summary"><xliff:g id="order">%1$s</xliff:g> (<xliff:g id="value">%2$s</xliff:g>)</string>
+    <string name="raspberry_pi_boot_order_summary_not_nvme"><xliff:g id="order">%1$s</xliff:g> (<xliff:g id="value">%2$s</xliff:g>). Ein Kaltstart bootet Android nicht zuerst von NVMe.</string>
 </resources>
