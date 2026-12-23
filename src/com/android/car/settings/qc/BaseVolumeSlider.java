@@ -28,6 +28,7 @@ import android.car.media.CarAudioManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.Icon;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.UserManager;
 import android.util.SparseArray;
@@ -54,6 +55,8 @@ public abstract class BaseVolumeSlider extends SettingsQCItem {
     static final int QC_VOLUME_SELF_CHANGE = 7918;
     @VisibleForTesting
     static final String EXTRA_GROUP_ID = "QC_VOLUME_EXTRA_GROUP_ID";
+    @VisibleForTesting
+    static final String EXTRA_STREAM = "QC_VOLUME_EXTRA_STREAM";
     private static final Logger LOG = new Logger(BaseVolumeSlider.class);
 
     private final Context mContext;
@@ -76,9 +79,14 @@ public abstract class BaseVolumeSlider extends SettingsQCItem {
         }
         CarAudioManager carAudioManager = getCarAudioManager();
         int zoneId = getMyAudioZoneId();
-        if (carAudioManager == null || zoneId == CarAudioManager.INVALID_AUDIO_ZONE) {
+        if (carAudioManager == null) {
             return null;
         }
+        boolean legacy = LegacyVolume.isActive(carAudioManager, zoneId);
+        if (!legacy && zoneId == CarAudioManager.INVALID_AUDIO_ZONE) {
+            return null;
+        }
+        AudioManager audioManager = getContext().getSystemService(AudioManager.class);
 
         String userRestriction = UserManager.DISALLOW_ADJUST_VOLUME;
         boolean hasDpmRestrictions = EnterpriseUtils.hasUserRestrictionByDpm(getContext(),
@@ -93,17 +101,35 @@ public abstract class BaseVolumeSlider extends SettingsQCItem {
                 : getActionDisabledDialogIntent(getContext(), userRestriction);
 
         QCList.Builder listBuilder = new QCList.Builder();
+        boolean hasRows = false;
         for (int usage : getUsages()) {
             VolumeItemParser.VolumeItem volumeItem = mVolumeItems.get(usage);
-            int groupId = carAudioManager.getVolumeGroupIdForUsage(zoneId, usage);
-            int min = carAudioManager.getGroupMinVolume(zoneId, groupId);
-            int max = carAudioManager.getGroupMaxVolume(zoneId, groupId);
-            int value = carAudioManager.getGroupVolume(zoneId, groupId);
-            int iconResId = volumeItem.getIcon();
-            if (carAudioManager.isAudioFeatureEnabled(AUDIO_FEATURE_VOLUME_GROUP_MUTING)
-                    && carAudioManager.isVolumeGroupMuted(zoneId, groupId)) {
-                iconResId = volumeItem.getMuteIcon();
+            int min;
+            int max;
+            int value;
+            boolean muted;
+            PendingIntent sliderAction;
+            if (legacy) {
+                int stream = LegacyVolume.streamFor(usage);
+                if (stream == LegacyVolume.NO_STREAM || audioManager == null) {
+                    continue;
+                }
+                min = audioManager.getStreamMinVolume(stream);
+                max = audioManager.getStreamMaxVolume(stream);
+                value = audioManager.getStreamVolume(stream);
+                muted = audioManager.isStreamMute(stream);
+                sliderAction = createLegacySliderAction(stream);
+            } else {
+                int groupId = carAudioManager.getVolumeGroupIdForUsage(zoneId, usage);
+                min = carAudioManager.getGroupMinVolume(zoneId, groupId);
+                max = carAudioManager.getGroupMaxVolume(zoneId, groupId);
+                value = carAudioManager.getGroupVolume(zoneId, groupId);
+                muted = carAudioManager.isAudioFeatureEnabled(AUDIO_FEATURE_VOLUME_GROUP_MUTING)
+                        && carAudioManager.isVolumeGroupMuted(zoneId, groupId);
+                sliderAction = createSliderAction(groupId);
             }
+            int iconResId = muted ? volumeItem.getMuteIcon() : volumeItem.getIcon();
+            hasRows = true;
             listBuilder.addRow(new QCRow.Builder()
                     .setTitle(getContext().getString(volumeItem.getTitle()))
                     .setIcon(showSliderWithIcon()
@@ -112,7 +138,7 @@ public abstract class BaseVolumeSlider extends SettingsQCItem {
                             .setMin(min)
                             .setMax(max)
                             .setValue(value)
-                            .setInputAction(createSliderAction(groupId))
+                            .setInputAction(sliderAction)
                             .setEnabled(!hasUmRestrictions && !hasDpmRestrictions
                                     && isWritableForZone())
                             .setClickableWhileDisabled(hasDpmRestrictions || isReadOnlyForZone)
@@ -122,14 +148,25 @@ public abstract class BaseVolumeSlider extends SettingsQCItem {
                     .build()
             );
         }
-        return listBuilder.build();
+        return hasRows ? listBuilder.build() : null;
     }
 
     @Override
     void onNotifyChange(Intent intent) {
         int value = intent.getIntExtra(QC_ACTION_SLIDER_VALUE, Integer.MIN_VALUE);
+        if (value == Integer.MIN_VALUE) {
+            return;
+        }
+        int stream = intent.getIntExtra(EXTRA_STREAM, LegacyVolume.NO_STREAM);
+        if (stream != LegacyVolume.NO_STREAM) {
+            AudioManager audioManager = getContext().getSystemService(AudioManager.class);
+            if (audioManager != null) {
+                LegacyVolume.setVolume(audioManager, stream, value);
+            }
+            return;
+        }
         int groupId = intent.getIntExtra(EXTRA_GROUP_ID, Integer.MIN_VALUE);
-        if (value == Integer.MIN_VALUE || groupId == Integer.MIN_VALUE) {
+        if (groupId == Integer.MIN_VALUE) {
             return;
         }
         setGroupVolume(groupId, value);
@@ -147,6 +184,12 @@ public abstract class BaseVolumeSlider extends SettingsQCItem {
         Bundle extras = new Bundle();
         extras.putInt(EXTRA_GROUP_ID, groupId);
         return getBroadcastIntent(extras, groupId);
+    }
+
+    private PendingIntent createLegacySliderAction(int stream) {
+        Bundle extras = new Bundle();
+        extras.putInt(EXTRA_STREAM, stream);
+        return getBroadcastIntent(extras, stream);
     }
 
     private void setGroupVolume(int volumeGroupId, int newVolume) {

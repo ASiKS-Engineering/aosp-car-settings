@@ -19,7 +19,10 @@ package com.android.car.settings.qc;
 import static com.android.car.settings.qc.BaseVolumeSlider.QC_VOLUME_SELF_CHANGE;
 
 import android.car.media.CarAudioManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.net.Uri;
 
 import androidx.annotation.VisibleForTesting;
@@ -34,7 +37,34 @@ import java.io.IOException;
  */
 public abstract class BaseVolumeSliderWorker<E extends BaseVolumeSlider>
         extends SettingsQCBackgroundWorker<E> {
+    // Hidden AudioManager broadcasts, sent for every stream volume and mute change.
+    private static final String VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION";
+    private static final String STREAM_MUTE_CHANGED_ACTION =
+            "android.media.STREAM_MUTE_CHANGED_ACTION";
+    private static final String EXTRA_VOLUME_STREAM_TYPE = "android.media.EXTRA_VOLUME_STREAM_TYPE";
+    private static final String EXTRA_VOLUME_STREAM_VALUE =
+            "android.media.EXTRA_VOLUME_STREAM_VALUE";
+
     private final Context mContext;
+    private boolean mLegacyReceiverRegistered;
+
+    private final BroadcastReceiver mLegacyVolumeReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            int stream = intent.getIntExtra(EXTRA_VOLUME_STREAM_TYPE, LegacyVolume.NO_STREAM);
+            if (VOLUME_CHANGED_ACTION.equals(intent.getAction())
+                    && LegacyVolume.isOwnChange(stream,
+                            intent.getIntExtra(EXTRA_VOLUME_STREAM_VALUE, Integer.MIN_VALUE))) {
+                return;
+            }
+            for (int usage : getUsages()) {
+                if (LegacyVolume.streamFor(usage) == stream) {
+                    notifyQCItemChange();
+                    break;
+                }
+            }
+        }
+    };
 
     private final CarAudioManager.CarVolumeCallback mVolumeChangeCallback =
             new CarAudioManager.CarVolumeCallback() {
@@ -71,6 +101,13 @@ public abstract class BaseVolumeSliderWorker<E extends BaseVolumeSlider>
         CarAudioManager carAudioManager = getCarAudioManager();
         if (carAudioManager != null) {
             carAudioManager.registerCarVolumeCallback(mVolumeChangeCallback);
+            if (LegacyVolume.isActive(carAudioManager, getMyAudioZoneId())) {
+                IntentFilter filter = new IntentFilter(VOLUME_CHANGED_ACTION);
+                filter.addAction(STREAM_MUTE_CHANGED_ACTION);
+                mContext.registerReceiver(mLegacyVolumeReceiver, filter,
+                        Context.RECEIVER_NOT_EXPORTED);
+                mLegacyReceiverRegistered = true;
+            }
         }
     }
 
@@ -79,6 +116,10 @@ public abstract class BaseVolumeSliderWorker<E extends BaseVolumeSlider>
         CarAudioManager carAudioManager = getCarAudioManager();
         if (carAudioManager != null) {
             carAudioManager.unregisterCarVolumeCallback(mVolumeChangeCallback);
+        }
+        if (mLegacyReceiverRegistered) {
+            mContext.unregisterReceiver(mLegacyVolumeReceiver);
+            mLegacyReceiverRegistered = false;
         }
     }
 
