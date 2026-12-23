@@ -17,6 +17,7 @@
 package com.android.car.settings.qc;
 
 import static android.car.media.CarAudioManager.AUDIO_FEATURE_DYNAMIC_ROUTING;
+import static android.media.AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE;
 import static android.media.AudioAttributes.USAGE_MEDIA;
 
 import android.car.media.CarAudioManager;
@@ -29,6 +30,10 @@ import android.media.AudioManager;
  * <p>Without dynamic routing the car audio service has no audio zone for the occupant and only
  * knows the music, alarm and ring streams, so the group based sliders stay empty. Here the
  * sliders work on the stream that the usage plays on instead.
+ *
+ * <p>The default audio policy puts navigation guidance on the media stream. The navigation app
+ * therefore speaks its prompts with the assistant usage (and ducks media through audio focus),
+ * so the navigation slider sets the assistant stream.
  */
 final class LegacyVolume {
     static final int NO_STREAM = -1;
@@ -52,6 +57,9 @@ final class LegacyVolume {
      * slider.
      */
     static int streamFor(int usage) {
+        if (usage == USAGE_ASSISTANCE_NAVIGATION_GUIDANCE) {
+            return AudioManager.STREAM_ASSISTANT;
+        }
         int stream = streamOf(usage);
         if (usage != USAGE_MEDIA && stream == streamOf(USAGE_MEDIA)) {
             return NO_STREAM;
