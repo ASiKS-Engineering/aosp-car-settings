@@ -52,12 +52,15 @@
         android:key="@string/pk_notifications_settings_entry"
         android:title="@string/notifications_label"
         settings:controller="com.android.car.settings.common.DefaultRestrictionsPreferenceController"/>
+    <!-- ASiKS: sound opens the car sound settings app (volumes, equalizer, speakers,
+         navigation voice, tones) instead of the AOSP sound page. -->
     <com.android.car.settings.common.TopLevelPreference
-        android:fragment="com.android.car.settings.sound.SoundSettingsFragment"
         android:icon="@drawable/ic_top_level_sound"
         android:key="@string/pk_sound_settings_entry"
         android:title="@string/sound_settings"
-        settings:controller="com.android.car.settings.common.DefaultRestrictionsPreferenceController"/>
+        settings:controller="com.android.car.settings.common.DefaultRestrictionsPreferenceController">
+        <intent android:action="com.asiks.carsound.action.SOUND_SETTINGS"/>
+    </com.android.car.settings.common.TopLevelPreference>
     <com.android.car.settings.common.TopLevelPreference
         android:fragment="com.android.car.settings.display.DisplaySettingsFragment"
         android:icon="@drawable/ic_top_level_display"
